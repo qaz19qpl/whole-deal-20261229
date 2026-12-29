@@ -44,11 +44,14 @@ def check_entry(path):
     and the exact match proves no encoding or newline translation
     quietly altered the signed text on its way to disk.
     """
-    with open(path, "r", encoding="utf-8") as handle:
-        text = handle.read()
-    if not 1 <= len(text) <= 1000:
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    # No BOM, no CRLF translation, no trailing newline: the bytes on
+    # disk must be exactly ENTRY encoded as UTF-8, nothing added.
+    if raw != ENTRY.encode("utf-8"):
         return False
-    return text == ENTRY
+    text = raw.decode("utf-8")
+    return 1 <= len(text) <= 1000
 
 
 def main():
